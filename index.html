@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FastSearch</title>
+  <meta name="description" content="个人起始页：搜索、站点导航，数据保存在本地浏览器。">
+  <meta name="author" content="何欣雨 Hayoko">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FastSearch">
+  <meta property="og:description" content="个人起始页：搜索、站点导航，数据保存在本地浏览器。">
+  <meta property="og:url" content="https://hp.hayoko.cn/">
+  <link rel="canonical" href="https://hp.hayoko.cn/">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('fastsearch.settings') || '{}');
+        var t = s.theme;
+        if (t !== 'light' && t !== 'dark') t = 'system';
+        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="FastSearch 首页">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="6" fill="#1a73e8"/>
+          <circle cx="10.5" cy="10.5" r="4.3" fill="none" stroke="#fff" stroke-width="1.9"/>
+          <path d="m14 14 3.4 3.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>FastSearch</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="切换外观" title="切换外观">
+          <svg class="icon" aria-hidden="true"><use id="themeIcon" href="#i-moon"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="设置" title="设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="clock">
+        <div class="clock-time" id="clockTime">--:--</div>
+        <p class="clock-meta"><span id="greeting">你好</span><span class="sep">·</span><span id="clockDate"></span></p>
+      </div>
+
+      <div class="search-area" id="searchArea">
+        <form class="searchbar" id="searchForm" role="search" autocomplete="off">
+          <div class="engine-wrap" id="engineWrap">
+            <button type="button" class="engine-btn" id="engineBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="选择搜索引擎" title="选择搜索引擎">
+              <span class="engine-glyph" id="engineGlyph">G</span>
+            </button>
+            <div class="engine-menu" id="engineMenu" role="listbox" aria-label="搜索引擎" hidden></div>
+          </div>
+          <input class="search-input" id="searchInput" type="text" role="combobox" aria-autocomplete="both" aria-expanded="false" aria-controls="suggestPanel" aria-label="搜索或输入网址" placeholder="搜索或输入网址" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+          <span class="search-tools">
+            <button type="button" class="icon-btn clear-btn" id="clearBtn" aria-label="清空搜索内容" title="清空" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+            <button type="submit" class="icon-btn submit-btn" aria-label="搜索" title="搜索">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            </button>
+          </span>
+        </form>
+        <div class="suggest" id="suggestPanel" role="listbox" aria-label="搜索建议" hidden></div>
+      </div>
+
+      <p class="hint">按 <kbd>/</kbd> 聚焦 · <kbd>↑</kbd> <kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 搜索</p>
+    </section>
+
+    <section class="nav-section" aria-label="站点导航">
+      <div class="nav-head">
+        <div class="tabs" id="tabs" role="tablist" aria-label="站点分类"></div>
+        <button type="button" class="btn btn-ghost" id="editBtn" aria-pressed="false">编辑</button>
+      </div>
+      <p class="edit-hint" id="editHint" hidden>拖动站点调整顺序，点击站点可编辑，按 × 移除。</p>
+      <div class="grid" id="grid" role="tabpanel" aria-label="站点列表"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>FastSearch</span><span class="sep">·</span><span>站点与设置仅保存在当前浏览器</span><span class="sep">·</span>
+    <a class="beian" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026007288号-1</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog class="dialog" id="siteDialog" aria-labelledby="siteDialogTitle">
+    <form id="siteForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="siteDialogTitle">添加网站</h2>
+        <button type="button" class="icon-btn dialog-close" data-close aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="siteId">
+        <label class="field">
+          <span>名称</span>
+          <input id="siteName" type="text" maxlength="24" placeholder="例如：GitHub" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>网址</span>
+          <input id="siteUrl" type="text" placeholder="https://example.com" inputmode="url" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>分类</span>
+            <select id="siteCat"></select>
+          </label>
+          <label class="field">
+            <span>图标（可选）</span>
+            <input id="siteIcon" type="text" placeholder="留空自动获取" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <p class="field-error" id="siteError" hidden></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close>取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="dialog-head">
+      <h2 id="settingsTitle">设置</h2>
+      <button type="button" class="icon-btn dialog-close" data-close aria-label="关闭">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <section class="setting-group">
+        <h3>外观</h3>
+        <div class="segmented" role="radiogroup" aria-label="外观">
+          <label><input type="radio" name="theme" value="system"><span>跟随系统</span></label>
+          <label><input type="radio" name="theme" value="light"><span>浅色</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>深色</span></label>
+        </div>
+      </section>
+
+      <section class="setting-group">
+        <h3>搜索</h3>
+        <label class="setting-row">
+          <span>默认搜索引擎</span>
+          <select id="defaultEngine" aria-label="默认搜索引擎"></select>
+        </label>
+        <label class="setting-row">
+          <span>在新标签页打开站点<small>按住 Ctrl / ⌘ 点击可临时生效</small></span>
+          <input type="checkbox" id="newTabToggle">
+        </label>
+      </section>
+
+      <section class="setting-group">
+        <h3>数据</h3>
+        <div class="setting-actions">
+          <button type="button" class="btn" id="exportBtn">导出配置</button>
+          <button type="button" class="btn" id="importBtn">导入配置</button>
+          <button type="button" class="btn" id="resetBtn">恢复默认站点</button>
+          <button type="button" class="btn btn-danger-ghost" id="clearHistoryBtn">清除搜索历史</button>
+        </div>
+        <p class="setting-note">站点、历史与偏好保存在浏览器 localStorage 中，不会上传到任何服务器。</p>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </section>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-primary" data-close>完成</button>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">这个页面需要启用 JavaScript 才能使用。</p></noscript>
+</body>
+</html>
